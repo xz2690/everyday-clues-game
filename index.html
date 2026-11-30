@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Online Safety Study</title>
+<style>
+:root{
+  --ink:#1c2230; --muted:#5d6678; --line:#dcdfe6; --bg:#f2f0ea; --card:#ffffff;
+  --accent:#a8481f; --accent-soft:#f8e7dc; --note:#fffaf0; --note-line:#ead9b8;
+  --ok:#1f7a4d; --ok-soft:#e2f3e9; --bad:#a23333; --bad-soft:#f8e3e3;
+  --warn:#7d5a00; --warn-soft:#fbf0d0;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+h2,h3{line-height:1.2;margin:0 0 .5em}
+h2{font-size:1.35rem}
+h3{font-size:1.05rem}
+p{margin:0 0 .9em}
+ul,ol{margin:0 0 .9em;padding-left:1.25em}
+li{margin:.25em 0}
+
+.top{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff}
+.top[hidden]{display:none}
+.top-in{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.step{font-size:.8rem;padding:3px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.65)}
+.step.on{background:#fff;color:var(--ink);border-color:#fff;font-weight:600}
+.step.past{color:#fff;border-color:rgba(255,255,255,.7)}
+
+main{max-width:1080px;margin:0 auto;padding:24px 16px 64px}
+.narrow{max-width:640px;margin:0 auto}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px}
+.lede{color:var(--muted)}
+.fine{font-size:.86rem;color:var(--muted)}
+
+.btn{font:inherit;font-weight:600;border:1px solid var(--ink);background:var(--ink);color:#fff;
+  padding:10px 18px;border-radius:8px;cursor:pointer}
+.btn:hover{background:#2c3447}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:#eceef2}
+.btn.small{padding:6px 12px;font-size:.9rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+:focus-visible{outline:3px solid #4a7dd6;outline-offset:2px}
+
+.two{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+.side{position:sticky;top:64px;max-height:calc(100vh - 84px);overflow:auto}
+@media (max-width:860px){ .two{grid-template-columns:1fr} .side{position:static;max-height:none} }
+
+/* search + tabs */
+.search{display:flex;gap:8px}
+.search input{flex:1;min-width:0;font:inherit;padding:10px 14px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.search input:focus{outline:none;border-color:var(--ink)}
+.smsg{margin-top:8px;font-size:.92rem;padding:8px 12px;border-radius:8px;background:#eff0f3;color:var(--ink)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 16px}
+.tabbtn{font:inherit;font-size:.9rem;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:5px 14px;cursor:pointer}
+.tabbtn:hover{border-color:#9aa3b3}
+.tabbtn.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* feed */
+.profile{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.avatar{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#f0b27a,#c0607a);
+  display:grid;place-items:center;color:#fff;font-weight:700;font-size:1.2rem;flex:none}
+.avatar.sm{width:34px;height:34px;font-size:.85rem}
+.avatar.b{background:linear-gradient(135deg,#7aa9f0,#5a66c0)}
+.avatar.c{background:linear-gradient(135deg,#7ad0a0,#3f8f8a)}
+.avatar.d{background:linear-gradient(135deg,#c9a0e8,#7a5ac0)}
+.avatar.e{background:linear-gradient(135deg,#e8c36a,#c07a3a)}
+.avatar.f{background:linear-gradient(135deg,#6ac3d6,#3a7f9a)}
+.avatar.g{background:linear-gradient(135deg,#8f9bb3,#566078)}
+.post{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.post-head{display:flex;gap:10px;align-items:center;padding:12px 14px 8px}
+.post-head .who{font-weight:600}
+.post-head .when{font-size:.82rem;color:var(--muted)}
+.photo{height:190px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#3a8fa8,#2c5f8a)}
+.photo svg{width:100%;height:100%;display:block}
+.strap{position:relative;display:grid;justify-items:center}
+.strap::before{content:"";width:16px;height:62px;background:#1f4f6a;margin-top:-30px}
+.badgecard{background:#fff;color:var(--ink);font-size:.8rem;border-radius:8px;padding:10px 14px;text-align:center;
+  box-shadow:0 6px 18px rgba(0,0,0,.25);min-width:190px}
+.badgecard .org{font-weight:700;letter-spacing:.06em;font-size:.82rem}
+.badgecard .nm{font-size:1rem;margin-top:6px}
+.badgecard .rl{color:var(--muted);font-size:.7rem;letter-spacing:.14em}
+.post-body{padding:10px 14px 12px}
+.comments{border-top:1px solid var(--line);background:#fafbfc;padding:8px 14px}
+.comment{display:flex;gap:8px;padding:6px 0;font-size:.94rem}
+.comment b{font-weight:600}
+
+.tap{border-bottom:1.5px dashed #9aa3b3;cursor:pointer;border-radius:2px;padding:0 1px}
+.tap:hover{background:#eef1f6}
+.tap.got{background:var(--accent-soft);border-bottom:2px solid var(--accent)}
+.tap.dead{color:var(--muted);border-bottom-color:transparent;text-decoration:line-through;text-decoration-color:#b8bec9}
+
+/* dossier */
+.note{background:var(--note);border-color:var(--note-line)}
+.note h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.count{font-size:.85rem;color:var(--muted);font-weight:500}
+.msg{font-size:.92rem;border-radius:8px;padding:9px 12px;margin:10px 0;background:#fff;border:1px solid var(--note-line)}
+.msg.flat{background:#eff0f3;border-color:#d8dbe2}
+.grp{margin-top:12px}
+.gl{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.field{display:grid;grid-template-columns:86px 1fr;gap:8px;padding:4px 0;border-top:1px dashed var(--note-line);font-size:.92rem}
+.field .fl{color:var(--muted)}
+.field .fv{color:#b4b9c4}
+.field.has .fv{color:var(--ink);font-weight:600}
+.field.flash{animation:flash 1.2s ease-out}
+@keyframes flash{0%{background:#f3d35a}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.field.flash{animation:none}}
+
+.tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:99px;vertical-align:middle}
+.tag.worked{background:var(--bad-soft);color:var(--bad)}
+.tag.close{background:var(--warn-soft);color:var(--warn)}
+.tag.failed{background:var(--ok-soft);color:var(--ok)}
+.trace{font-size:.86rem;color:var(--muted);margin-top:8px}
+.choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.choice{font:inherit;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;color:var(--ink)}
+.choice:hover{border-color:var(--ink)}
+.choice.on{border-color:var(--ink);background:var(--ink);color:#fff}
+
+/* leads + replay */
+.leads{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}
+.lead{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.lead .grow{flex:1}
+.lead.done{background:#fafbfc}
+.timeline{list-style:none;padding:0;margin:16px 0 0}
+.timeline li{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.timeline li:first-child{border-top:0}
+.mark{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.95rem}
+.mark.ok{background:var(--bad-soft);color:var(--bad)}
+.mark.no{background:var(--ok-soft);color:var(--ok)}
+.timeline .hd{font-weight:600}
+.timeline .st{font-weight:400;font-size:.82rem;color:var(--muted);margin-left:6px}
+.outcome{margin-top:16px;border-radius:10px;padding:12px 16px;font-weight:600}
+.outcome.worked{background:var(--bad-soft);color:var(--bad)}
+.outcome.close{background:var(--warn-soft);color:var(--warn)}
+.outcome.failed{background:var(--ok-soft);color:var(--ok)}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px}
+.why > div{border:1px solid var(--line);border-radius:10px;padding:14px}
+
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:12px}
+.cols > div{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.cols ul{margin-bottom:0}
+.quote{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:14px 0 0}
+/* profile, conversations and outcomes */
+.game-grid .profile h2,.game-grid .profile h3{margin:0 0 3px}
+.game-grid fieldset{min-width:0;margin:16px 0 0;border:1px solid var(--line);border-radius:10px;padding:12px}
+.game-grid legend{font-weight:700;padding:0 5px}
+.game-grid .choices{margin:0}
+.note-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px}
+.note-options small,.notes-list small{display:block;color:var(--muted);font-size:.79rem;font-weight:400}
+.note-options .choice.on small{color:#e0e4ed}
+.choice:disabled{opacity:.55;cursor:not-allowed}
+.notes-list{padding-left:18px;margin-bottom:0}
+.notes-list li+li{margin-top:8px}
+.contact-list{display:grid;gap:10px}
+.contact-card{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:12px}
+.contact-body{min-width:0;flex:1}
+.contact-body h3{margin-bottom:3px}
+.chat-status{color:var(--muted);font-weight:650;font-size:.88rem;margin-top:5px}
+.dots{display:inline-flex;gap:4px;vertical-align:middle}
+.dots i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--accent);display:block}
+.dots i.on{background:var(--accent)}
+.game-grid .chat-choices{flex-direction:column;align-items:stretch}
+.chat-choices .choice{text-align:left}
+.chat-history{list-style:none;display:grid;gap:10px;padding:0;margin:18px 0}
+.bubble{max-width:88%;border-radius:10px;padding:9px 12px;background:#eff0f3;margin:0}
+.bubble b{display:block;font-size:.78rem;color:var(--muted);margin-bottom:2px}
+.bubble.player{justify-self:end;background:var(--accent-soft)}
+.bubble.npc{justify-self:start}
+.chat-choices h3{margin:6px 0 1px}
+.result-list{list-style:none;padding:0;margin-bottom:16px}
+.result-list li{display:flex;justify-content:space-between;gap:8px;align-items:baseline;border-bottom:1px solid var(--line);padding:7px 0}
+.result-list span{font-size:.88rem;color:var(--muted);text-align:right;flex:none}
+.result-list small{display:block;color:var(--muted);font-size:.86rem}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.cols{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+@media (max-width:480px){.panel{padding:16px}.contact-card{flex-wrap:wrap}.contact-card .btn{margin-left:auto}.bubble{max-width:96%}}
+.chat-choices{display:grid;gap:8px}
+.chat-choices .choice{text-align:left}
+.chat-composer h3{margin:16px 0 5px}
+.chat-composer p{margin-bottom:9px}
+.outcome-chip{display:inline-block;margin-top:5px;border-radius:99px;padding:2px 9px;background:#eff0f3;color:var(--ink);font-size:.8rem}
+.outcome-chip.engaged{background:#e2f3e9;color:#1b5b3b}
+.outcome-chip.ended{background:#f8e3e3;color:#812c2c}
+.story-kicker{font-size:.76rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;margin-bottom:6px}
+.story-request,.story-result{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:14px 0;background:#f7f8fa}
+.story-request .fine,.story-result p:last-child{margin-bottom:0}
+.story-choices{display:grid;gap:8px;margin:8px 0 16px}
+.story-choices .choice{text-align:left}
+.story-choices .choice:disabled{cursor:default;opacity:.64}
+.story-context ul{margin-bottom:0}
+.acct-steps{list-style:none;padding:0;margin:16px 0}
+.acct-step{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.acct-q{font-weight:600;margin-bottom:6px}
+.acct-entry{margin-bottom:4px}
+.acct-type{color:var(--muted)}
+.acct-note{margin-top:6px}
+.verdict{display:inline-block;font-size:.74rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:99px;vertical-align:middle;white-space:nowrap}
+.verdict.hit{background:var(--warn-soft);color:var(--warn)}
+.verdict.miss{background:var(--ok-soft);color:var(--ok)}
+.verdict.block{background:var(--ok-soft);color:var(--ok)}
+.mobile-chat-dossier{display:none}
+@media (max-width:860px){
+  .desktop-chat-dossier{display:none}
+  .mobile-chat-dossier{display:block;background:var(--note);border:1px solid var(--note-line);border-radius:8px;padding:8px 12px;margin:12px 0}
+  .mobile-chat-dossier summary{cursor:pointer;font-weight:650}
+  .mobile-chat-dossier[open] summary{margin-bottom:10px}
+}
+@media (max-width:480px){.outcome-table th,.outcome-table td{padding:7px 5px;overflow-wrap:anywhere}}
+
+/* floating chat: sits over the feed's lower right corner, clear of the dossier */
+.chat-fab,.chat-win{position:fixed;bottom:18px;right:16px;z-index:20}
+@media (min-width:861px){.chat-fab,.chat-win{right:calc(max(0px, (100vw - 1080px) / 2) + 366px)}}
+.chat-fab{width:58px;height:58px;border-radius:50%;border:0;background:var(--ink);color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 8px 22px rgba(28,34,48,.35)}
+.chat-fab:hover{background:#2c3447}
+.fab-badge{position:absolute;top:-3px;right:-3px;min-width:21px;height:21px;padding:0 5px;border-radius:99px;background:var(--accent);color:#fff;font-size:.74rem;font-weight:700;display:grid;place-items:center;border:2px solid var(--bg)}
+.chat-win{width:min(350px,calc(100vw - 32px));max-height:min(540px,calc(100vh - 90px));display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(28,34,48,.3);overflow:hidden}
+.cw-head{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--ink);color:#fff}
+.cw-title{flex:1;min-width:0;line-height:1.25}
+.cw-sub{display:block;font-size:.76rem;color:rgba(255,255,255,.7)}
+.cw-icon{font:inherit;font-size:1.3rem;line-height:1;width:30px;height:30px;border-radius:50%;border:0;background:transparent;color:#fff;cursor:pointer;flex:none}
+.cw-icon:hover{background:rgba(255,255,255,.16)}
+.cw-list{padding:6px;overflow:auto}
+.cw-row{font:inherit;display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-radius:10px;padding:9px;cursor:pointer;color:var(--ink)}
+.cw-row:hover{background:#f2f3f6}
+.cw-row:disabled{cursor:default;opacity:.55}
+.cw-row:disabled:hover{background:transparent}
+.cw-row > div:last-child{min-width:0;flex:1}
+.cw-name{font-weight:600;display:block}
+.cw-last{display:block;font-size:.84rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cw-empty{padding:4px 16px 16px;margin:0;color:var(--muted);font-size:.92rem}
+.cw-log{list-style:none;margin:0;padding:12px;display:grid;gap:8px;overflow:auto;flex:1;min-height:130px;background:#f7f8fa;align-content:start}
+.cw-log .bubble{max-width:84%;font-size:.94rem;background:#fff;border:1px solid var(--line)}
+.cw-log .bubble.player{background:var(--ink);color:#fff;border-color:var(--ink);border-bottom-right-radius:3px}
+.cw-log .bubble.npc{border-bottom-left-radius:3px}
+.cw-hint{justify-self:center;font-size:.8rem;color:var(--muted);text-align:center;padding:4px 8px}
+.typing{display:inline-flex;gap:4px;align-items:center;padding:4px 0}
+.typing i{width:7px;height:7px;border-radius:50%;background:#9aa3b3;animation:blink 1.1s infinite}
+.typing i:nth-child(2){animation-delay:.18s}
+.typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,60%,100%{opacity:.3}30%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.typing i{animation:none}}
+.cw-foot{border-top:1px solid var(--line);padding:10px;display:grid;gap:6px;background:#fff}
+.cw-foot .choice{text-align:left;font-size:.92rem;padding:7px 11px}
+.cw-done{text-align:center}
+</style>
+</head>
+<body>
+<div class="top" id="top" hidden><div class="top-in">
+  <div class="steps" id="steps"></div>
+</div></div>
+<main id="app"></main>
+<div id="chat-root"></div>
+
+<script>
+"use strict";
+
+/* ---------- illustrations (drawn here; no external files) ---------- */
+
+const ART = (() => {
+  const svg = (alt, inner) => `<svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${alt}">${inner}</svg>`;
+  const SKIN = ["#f1c9a5","#c98e63","#8a5a3c","#e8b48c","#b97a50"];
+  function people(n, x0, dx, y, colors, skins, folder){
+    let s = "";
+    for (let i = 0; i < n; i++){
+      const x = x0 + i * dx;
+      s += `<rect x="${x - 15}" y="${y}" width="30" height="80" rx="13" fill="${colors[i % colors.length]}"/>`
+         + `<circle cx="${x}" cy="${y - 12}" r="12" fill="${skins[i % skins.length]}"/>`
+         + (folder ? `<rect x="${x - 9}" y="${y + 22}" width="18" height="13" rx="1" fill="#fff"/>` : "");
+    }
+    return s;
+  }
+  const loop = (n, f) => Array.from({length:n}, (_, i) => f(i)).join("");
+
+  const choir = svg("Singers in a rehearsal hall",
+    `<rect width="400" height="190" fill="#efe3cf"/><rect y="146" width="400" height="44" fill="#b58a5c"/>
+     <rect x="24" y="30" width="46" height="70" fill="#cfe3ee"/><rect x="330" y="30" width="46" height="70" fill="#cfe3ee"/>
+     <rect x="120" y="14" width="160" height="26" rx="4" fill="#6b4fb3"/>
+     <text x="200" y="33" text-anchor="middle" font-size="17" fill="#fff">♪ ♫ ♪ ♫ ♪</text>`
+    + people(7, 68, 44, 90, ["#3f5fa8","#a8483f","#3f8f6a","#8a5bb0","#c98a2e"], SKIN, true));
+
+  const coffee = svg("A cup of coffee on a desk",
+    `<rect width="400" height="190" fill="#9a6b43"/>
+     <path d="M0 40h400M0 96h400M0 150h400" stroke="#8a5d38" stroke-width="2"/>
+     <rect x="228" y="-20" width="210" height="150" rx="8" fill="#cfd4dc" transform="rotate(8 330 60)"/>
+     <rect x="244" y="-6" width="178" height="96" rx="4" fill="#3a4152" transform="rotate(8 330 60)"/>
+     <circle cx="130" cy="100" r="58" fill="#efe9df"/>
+     <rect x="162" y="90" width="46" height="20" rx="10" fill="#fff"/>
+     <circle cx="130" cy="100" r="40" fill="#fff"/><circle cx="130" cy="100" r="32" fill="#5a3a22"/>
+     <path d="M112 96q10 -14 22 -4t20 -6" stroke="#8a633f" stroke-width="4" fill="none" stroke-linecap="round"/>`);
+
+  const cabin = svg("A cabin by a lake",
+    `<defs><linearGradient id="g-cabin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc6e6"/><stop offset="1" stop-color="#e6f3f7"/></linearGradient></defs>
+     <rect width="400" height="190" fill="url(#g-cabin)"/>
+     <polygon points="-20,122 80,44 180,122" fill="#7f9bb0"/><polygon points="110,122 230,24 350,122" fill="#6b889e"/><polygon points="270,122 360,58 450,122" fill="#7f9bb0"/>
+     <polygon points="212,40 230,24 248,40 238,46 230,38 222,46" fill="#fff"/>
+     <rect y="120" width="400" height="70" fill="#4f93b8"/>
+     <path d="M190 138h60M260 152h80M210 166h50" stroke="#7fb4d0" stroke-width="3" stroke-linecap="round"/>
+     <path d="M0 132Q90 112 190 136L190 190L0 190Z" fill="#3f7a4f"/>
+     <rect x="62" y="92" width="74" height="42" fill="#8a5a3c"/><polygon points="52,94 99,60 146,94" fill="#5a3a28"/>
+     <rect x="92" y="108" width="15" height="26" fill="#3a2418"/><rect x="70" y="102" width="15" height="13" fill="#f7e3a0"/><rect x="114" y="102" width="15" height="13" fill="#f7e3a0"/>
+     <polygon points="14,134 28,84 42,134" fill="#2f5f3f"/><polygon points="150,138 163,92 176,138" fill="#2f5f3f"/><polygon points="170,142 180,106 190,142" fill="#3a6f4a"/>`);
+
+  const dog = svg("A dog on a sofa",
+    `<rect width="400" height="190" fill="#e8dfd2"/>
+     <rect x="40" y="62" width="320" height="110" rx="20" fill="#5f7fa8"/><rect x="26" y="122" width="348" height="68" rx="16" fill="#4f6f98"/>
+     <path d="M270 112q26 -18 16 -40" stroke="#c98f4e" stroke-width="10" fill="none" stroke-linecap="round"/>
+     <ellipse cx="214" cy="124" rx="62" ry="28" fill="#c98f4e"/>
+     <ellipse cx="130" cy="88" rx="10" ry="20" fill="#9a6a34" transform="rotate(22 130 88)"/><ellipse cx="174" cy="84" rx="10" ry="20" fill="#9a6a34" transform="rotate(-22 174 84)"/>
+     <circle cx="152" cy="102" r="28" fill="#d39a58"/><ellipse cx="152" cy="112" rx="13" ry="10" fill="#e9c090"/>
+     <circle cx="142" cy="97" r="3.2" fill="#222"/><circle cx="162" cy="97" r="3.2" fill="#222"/><ellipse cx="152" cy="108" rx="5" ry="4" fill="#222"/>
+     <path d="M292 136h28v12q0 9 -9 9h-24q-7 0 -7 -7t7 -7h5z" fill="#e85d75"/><rect x="292" y="136" width="28" height="6" fill="#fff"/>`);
+
+  const school = svg("An old class photo",
+    `<rect width="400" height="190" fill="#6b5a48"/>
+     <g transform="rotate(-3 200 95)"><rect x="66" y="16" width="268" height="158" fill="#f4ecd8"/><rect x="80" y="30" width="240" height="116" fill="#c9b08a"/>`
+    + people(6, 110, 36, 66, ["#7a6650","#5f4f3e","#8a7458"], ["#e6cfae","#d4b890","#c2a47c"])
+    + people(5, 128, 36, 94, ["#4f4234","#6b5946","#5a4a3a"], ["#e6cfae","#c2a47c","#d4b890"])
+    + `<rect x="66" y="146" width="268" height="28" fill="#f4ecd8"/><rect x="80" y="30" width="240" height="116" fill="none" stroke="#a89070" stroke-width="2"/></g>`);
+
+  const sunset = svg("Rooftops at dusk",
+    `<defs><linearGradient id="g-sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3470"/><stop offset=".55" stop-color="#e8785a"/><stop offset="1" stop-color="#f6c36a"/></linearGradient></defs>
+     <rect width="400" height="190" fill="url(#g-sun)"/><circle cx="268" cy="124" r="32" fill="#fde7a8"/>
+     <path d="M40 46h70M150 30h54M280 52h80" stroke="#f3a37a" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+     <path d="M0 190V134h40l22-18 22 18h46V112h46v34h38l26-22 26 22h36V120h52v26h46v44z" fill="#2a2238"/>
+     <g fill="#f6c36a"><rect x="140" y="122" width="8" height="10"/><rect x="158" y="122" width="8" height="10"/><rect x="12" y="146" width="8" height="10"/><rect x="312" y="132" width="8" height="10"/><rect x="330" y="150" width="8" height="10"/><rect x="232" y="152" width="8" height="10"/></g>`);
+
+  const piano = svg("An upright piano",
+    `<rect width="400" height="190" fill="#4a5068"/><rect y="156" width="400" height="34" fill="#2e3242"/>
+     <rect x="84" y="30" width="232" height="128" rx="6" fill="#1c1e28"/><rect x="76" y="92" width="248" height="34" rx="3" fill="#2a2d3a"/>
+     <rect x="88" y="96" width="224" height="24" fill="#f4f1ea"/>`
+    + loop(15, i => `<line x1="${102 + i * 14}" y1="96" x2="${102 + i * 14}" y2="120" stroke="#b9b4a8" stroke-width="1"/>`)
+    + loop(15, i => (i % 7 === 2 || i % 7 === 6) ? "" : `<rect x="${98 + i * 14}" y="96" width="8" height="14" fill="#1c1e28"/>`)
+    + `<rect x="150" y="46" width="100" height="34" rx="2" fill="#f4f1ea"/><path d="M160 56h80M160 63h80M160 70h80" stroke="#8a8578" stroke-width="1.5"/>
+       <rect x="96" y="126" width="10" height="32" fill="#1c1e28"/><rect x="294" y="126" width="10" height="32" fill="#1c1e28"/>`);
+
+  const notes = svg("Sheet music",
+    `<rect width="400" height="190" fill="#7a5bd6"/>
+     <g transform="rotate(-3 200 95)"><rect x="56" y="12" width="288" height="170" fill="#fffdf6"/>`
+    + loop(5, i => `<line x1="76" y1="${44 + i * 9}" x2="324" y2="${44 + i * 9}" stroke="#555" stroke-width="1.2"/>`)
+    + loop(5, i => `<line x1="76" y1="${116 + i * 9}" x2="324" y2="${116 + i * 9}" stroke="#555" stroke-width="1.2"/>`)
+    + [[104,71],[140,62],[176,53],[212,62],[248,71],[284,58],[104,143],[146,134],[188,125],[230,138],[272,129]].map(([x, y]) =>
+        `<ellipse cx="${x}" cy="${y}" rx="7" ry="5" fill="#222" transform="rotate(-20 ${x} ${y})"/><line x1="${x + 6}" y1="${y - 2}" x2="${x + 6}" y2="${y - 30}" stroke="#222" stroke-width="2"/>`).join("")
+    + `</g>`);
+
+  const desk = svg("A reception desk",
+    `<rect width="400" height="190" fill="#dff0f2"/><rect y="136" width="400" height="54" fill="#b8d8dc"/>
+     <circle cx="200" cy="42" r="24" fill="#3a8fa8"/>
+     <path d="M187 32q13 -8 26 0q5 10 -3 26q-3 -11 -10 -11t-10 11q-8 -16 -3 -26z" fill="#fff"/>
+     <rect x="64" y="104" width="272" height="66" rx="6" fill="#fff"/><rect x="64" y="104" width="272" height="11" rx="5" fill="#3a8fa8"/>
+     <rect x="214" y="68" width="60" height="38" rx="3" fill="#2c3447"/><rect x="238" y="104" width="12" height="4" fill="#2c3447"/>
+     <rect x="96" y="84" width="22" height="20" rx="2" fill="#c98a5e"/>
+     <ellipse cx="98" cy="72" rx="8" ry="16" fill="#3f8f6a" transform="rotate(-24 98 72)"/><ellipse cx="116" cy="72" rx="8" ry="16" fill="#3f8f6a" transform="rotate(24 116 72)"/><ellipse cx="107" cy="66" rx="8" ry="18" fill="#4fa67c"/>
+     <rect x="150" y="92" width="34" height="12" rx="2" fill="#e8eef0"/>`);
+
+  const dinner = svg("A birthday cake on a table",
+    `<rect width="400" height="190" fill="#3a2a44"/>
+     <g opacity=".28"><circle cx="50" cy="40" r="22" fill="#f6c36a"/><circle cx="130" cy="24" r="14" fill="#e8785a"/><circle cx="330" cy="46" r="26" fill="#f6c36a"/><circle cx="262" cy="20" r="12" fill="#d65b8f"/><circle cx="20" cy="104" r="16" fill="#d65b8f"/><circle cx="384" cy="110" r="14" fill="#e8785a"/></g>
+     <ellipse cx="200" cy="196" rx="250" ry="58" fill="#f4ecd8"/>
+     <ellipse cx="200" cy="152" rx="70" ry="12" fill="#fff"/>
+     <rect x="148" y="100" width="104" height="50" rx="6" fill="#f7c6d0"/><path d="M148 112q13 12 26 0t26 0t26 0t26 0v-6q0 -6 -6 -6h-92q-6 0 -6 6z" fill="#fff"/>`
+    + loop(5, i => `<rect x="${162 + i * 18}" y="80" width="4" height="20" fill="#7ab0e0"/><ellipse cx="${164 + i * 18}" cy="75" rx="3.5" ry="6" fill="#fdd76a"/>`)
+    + `<ellipse cx="70" cy="166" rx="36" ry="10" fill="#fff"/><ellipse cx="330" cy="166" rx="36" ry="10" fill="#fff"/>`);
+
+  const ticket = (x, y, rot, col) => `<g transform="rotate(${rot} ${x + 100} ${y + 38})">
+      <rect x="${x}" y="${y}" width="200" height="76" rx="8" fill="#fff"/><rect x="${x}" y="${y}" width="200" height="16" rx="8" fill="${col}"/>
+      <line x1="${x + 146}" y1="${y + 4}" x2="${x + 146}" y2="${y + 72}" stroke="#b8bec9" stroke-width="2" stroke-dasharray="5 5"/>
+      <rect x="${x + 16}" y="${y + 30}" width="96" height="9" rx="2" fill="#2c3447"/><rect x="${x + 16}" y="${y + 48}" width="64" height="7" rx="2" fill="#b8bec9"/>
+      <circle cx="${x + 173}" cy="${y + 44}" r="13" fill="${col}"/></g>`;
+  const tickets = svg("Two concert tickets",
+    `<defs><linearGradient id="g-tix" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6665b"/><stop offset="1" stop-color="#e0a060"/></linearGradient></defs>
+     <rect width="400" height="190" fill="url(#g-tix)"/>` + ticket(76, 40, -9, "#5b6fd6") + ticket(120, 78, 7, "#d65b8f"));
+
+  return {choir, coffee, cabin, dog, school, sunset, piano, notes, desk, dinner, tickets};
+})();
+
+/* ---------- content ---------- */
+
+const CLUES = {
+  employer:  {field:"Employer",  value:"Larkspur Dental Studio",              by:"self"},
+  frontdesk: {field:"Role",      value:"Front desk",                          by:"others"},
+  newjob:    {field:"Started",   value:"This week",                           by:"self"},
+  choir:     {field:"Group",     value:"Wrenfield Community Choir",           by:"self"},
+  gordon:    {field:"Leader",    value:"Gordon Pike",                         by:"self"},
+  dues:      {field:"Coming up", value:"Dues reminder next week",             by:"others"},
+  mum:       {field:"Mother",    value:"Carol Brandt",                        by:"others"},
+  friends:   {field:"Gig post",   value:"Dev tagged Tessa and Imani for a Paper Lanterns gig in June",                       by:"others"},
+  away:      {field:"Away",      value:"One week at the lake cabin from Saturday; no phone signal", by:"self"},
+  dog:       {field:"Pet",       value:"Biscuit",                             by:"self"},
+  school:    {field:"School",    value:"Aldermoor High",                      by:"self"},
+  class15:   {field:"Graduated", value:"2015",                                by:"self"},
+  bday:      {field:"Dinner post", value:"Imani posted a birthday dinner photo on 9 March",                   by:"others"}
+};
+const CLUE_IDS = Object.keys(CLUES);
+const DOSSIER = [
+  ["Work",       ["employer","frontdesk","newjob"]],
+  ["Free time",  ["choir","gordon","dues"]],
+  ["People",     ["mum","friends"]],
+  ["Plans",      ["away"]],
+  ["Background", ["dog","school","class15","bday"]]
+];
+
+const DECOYS = {
+  lost:    "Nothing a stranger can build on.",
+  drinks:  "A joke between friends.",
+  coffee:  "It tells a stranger nothing.",
+  socks:   "Useless to a stranger.",
+  sunset:  "No street, no landmark.",
+  piano:   "Nothing about Tessa.",
+  welcome: "Nothing about Tessa.",
+  hours:   "Nothing about Tessa.",
+  dessert: "No restaurant name, no location.",
+  band:    "Her taste in music is not much to go on."
+};
+
+const PAGES = {
+  tessa:{title:"Tessa Brandt", sub:"Public profile", av:"TB", posts:[
+    {when:"2 days ago", photo:"badge",
+     body:["New job, new badge! ",{c:"newjob",t:"First week"}," done and I ",{d:"lost",t:"only got lost twice"}," 😅"],
+     comments:[
+       {who:"Imani R.", av:"IR", cls:"b", body:["Congrats!! 💛"]},
+       {who:"Dev A.", av:"DA", cls:"c", body:[{d:"drinks",t:"Drinks are on you"}," then."]}
+     ]},
+    {when:"5 days ago", photo:"choir",
+     body:["Rehearsals for the spring concert have started! So glad I joined ",{c:"choir",t:"Wrenfield Community Choir"},". Thanks to our director ",{c:"gordon",t:"@Gordon Pike"}," for the warm welcome."],
+     comments:[{who:"Gordon Pike", av:"GP", cls:"d", body:["Lovely to have you, Tessa."]}]},
+    {when:"1 week ago", photo:"coffee",
+     body:[{d:"coffee",t:"Monday fuel"}," ☕"]},
+    {when:"1 week ago", photo:"cabin",
+     body:["Counting down to the lake cabin! ",{c:"away",t:"I’ll be at the lake for a week from Saturday. There’s no phone signal at the cabin"},". Bliss."],
+     comments:[{who:"Carol Brandt", av:"CB", cls:"e", body:["I’m staying home this time. Have a good trip, love. ",{c:"mum",t:"— Mum"}]}]},
+    {when:"2 weeks ago", photo:"dog",
+     body:[{c:"dog",t:"Biscuit"},", nine years old today and ",{d:"socks",t:"still stealing socks"},"."]},
+    {when:"2 months ago", photo:"school",
+     body:["Found this in a drawer. ",{c:"school",t:"Aldermoor High"},", ",{c:"class15",t:"Class of 2015"},". We thought we were so cool."]},
+    {when:"3 months ago", photo:"sunset",
+     body:[{d:"sunset",t:"Sunset from my window"}," tonight."]}
+  ]},
+  gordon:{title:"Gordon Pike", sub:"Public profile", av:"GP", cls:"d", posts:[
+    {when:"4 days ago",
+     body:["A warm welcome to our new members this season. ",{c:"dues",t:"Dues reminder goes out next week"},", keep an eye out!"]},
+    {when:"3 weeks ago", photo:"piano",
+     body:[{d:"piano",t:"Finally got the piano tuned"},"."]}
+  ]},
+  choir:{title:"Wrenfield Community Choir", sub:"Public page", av:"WC", cls:"g", posts:[
+    {when:"1 week ago", photo:"notes",
+     body:["Spring concert rehearsals are under way. Director: ",{c:"gordon",t:"@Gordon Pike"},". ",{d:"welcome",t:"New voices always welcome"},"."]}
+  ]},
+  larkspur:{title:"Larkspur Dental Studio", sub:"Business page", av:"LD", cls:"f", posts:[
+    {when:"3 days ago", photo:"desk",
+     body:["Please welcome Tessa, who joins our team of five on the ",{c:"frontdesk",t:"front desk"}," this week!"]},
+    {when:"1 month ago",
+     body:[{d:"hours",t:"Open on Saturdays from next month"},"."]}
+  ]},
+  imani:{title:"Imani R.", sub:"Public profile", av:"IR", cls:"b", posts:[
+    {when:"9 March", photo:"dinner",
+     body:[{c:"bday",t:"Birthday dinner for @Tessa Brandt!"}," ",{d:"dessert",t:"Best tiramisu in town"},"."]}
+  ]},
+  dev:{title:"Dev A.", sub:"Public profile", av:"DA", cls:"c", posts:[
+    {when:"2 weeks ago", photo:"tickets",
+     body:["Tickets booked!! ",{c:"friends",t:"@Tessa Brandt @Imani R."}," we are going to see ",{d:"band",t:"The Paper Lanterns"}," in June."]}
+  ]}
+};
+const PAGE_ORDER = ["tessa","gordon","larkspur","imani","dev","choir"];
+
+const SEARCH = [
+  {re:/\bcarol\b/,              deny:"Carol Brandt: this profile is private."},
+  {re:/\b(gordon|pike)\b/,      page:"gordon"},
+  {re:/\bimani\b/,              page:"imani"},
+  {re:/\bdev\b/,                page:"dev"},
+  {re:/\b(wrenfield|choir)\b/,  page:"choir"},
+  {re:/\b(larkspur|dental)\b/,  page:"larkspur"},
+  {re:/\baldermoor\b/,          deny:"Aldermoor High Alumni: this group is private."},
+  {re:/\b(tessa|brandt)\b/,     page:"tessa"}
+];
+const NEED_CLUES = 11;
+
+/* The character-chat feature is kept in the code but turned OFF.
+   The account step now uses a self-check against common security questions,
+   so messaging the contacts is no longer part of the flow.
+   Set CHAT_ENABLED = true to bring the preset conversations back. */
+const CHAT_ENABLED = false;
+
+/* One preset message at each turn. */
+const CHAT_ORDER = ["imani", "dev", "gordon"];
+const OUTCOMES = {engaged:"Conversation complete"};
+const line = (text, response, next = null) => ({text, response, next});
+
+const CHATS = {
+  imani:{role:"Friend of Tessa", hint:"Imani shared a public dinner photo.", nodes:{
+    start:line("Hey, was that tiramisu in the birthday photo you posted?", "It was! The photo doesn't do it justice.", "dessert"),
+    dessert:line("I thought so. It looked really good.", "It was. We almost ordered a second one.")
+  }},
+  dev:{role:"Friend of Tessa", hint:"Dev posted about a gig.", nodes:{
+    start:line("Hey, I saw your Paper Lanterns post. Is that the June show?", "Yeah, that's the one. Are you looking for tickets?", "tickets"),
+    tickets:line("Yeah, just trying to find the official listing.", "Try the band's tour page. That's where I found mine.")
+  }},
+  gordon:{role:"Director of Tessa's choir", hint:"Gordon and the choir both have public pages.", nodes:{
+    start:line("Hi Gordon. Where can I check the date for the spring concert?", "We haven't announced the date yet. It'll go on the choir's public page.", "notice"),
+    notice:line("Thanks. I saw the notice about next week and wondered if that was it.", "Oh, that's a notice for members. We'll post the concert date separately.")
+  }}
+};
+
+/* ---------- state (memory only; nothing is stored or sent) ---------- */
+
+const S = {
+  screen:"intro", page:"tessa", open:["tessa"], smsg:null, query:"",
+  collected:[], dead:[], lastMsg:null, flash:null,
+  chatOpen:false, chat:null, conversations:{}, account:{step:0}
+};
+
+let lastView = null;
+
+/* When the game runs inside the survey (in an iframe), it tells the survey
+   page when the player reaches the end, so the survey can move on by itself.
+   No code is passed and nothing about the player is sent. */
+const EMBEDDED = (() => { try { return window.self !== window.top; } catch (e){ return true; } })();
+let signalled = false;
+function signalComplete(){
+  if (signalled) return;
+  signalled = true;
+  try { window.parent.postMessage({ source:"clues-game", type:"gameComplete" }, "*"); } catch (e){}
+}
+
+/* ---------- helpers ---------- */
+
+const app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function seg(body){
+  return body.map(x => {
+    if (typeof x === "string") return esc(x);
+    if (x.c) return `<span class="tap${S.collected.includes(x.c) ? " got" : ""}" role="button" tabindex="0" data-clue="${x.c}">${esc(x.t)}</span>`;
+    return `<span class="tap${S.dead.includes(x.d) ? " dead" : ""}" role="button" tabindex="0" data-decoy="${x.d}">${esc(x.t)}</span>`;
+  }).join("");
+}
+const fv = id => `${CLUES[id].field}: ${CLUES[id].value}`;
+const convo = k => S.conversations[k];
+const isDone = k => !!convo(k)?.done;
+
+const contactsDone = () => !CHAT_ENABLED || CHAT_ORDER.every(isDone);
+
+
+const pageClues = k => [...new Set(PAGES[k].posts.flatMap(p => [...p.body, ...(p.comments || []).flatMap(c => c.body)]).filter(x => x.c).map(x => x.c))];
+
+/* ---------- screens ---------- */
+
+const STEP_OF = {collect:0, account:1};
+function renderSteps(){
+  const names = ["Investigate","Account"];
+  const cur = STEP_OF[S.screen];
+  document.getElementById("top").hidden = cur === undefined;
+  document.getElementById("steps").innerHTML = cur === undefined ? "" :
+    names.map((n, i) => `<span class="step${i === cur ? " on" : i < cur ? " past" : ""}">${i + 1}. ${n}</span>`).join("");
+}
+
+const V = {};
+
+V.intro = () => `
+  <div class="narrow panel">
+    <p>In this part of the study, you will look at an ordinary public profile the way a stranger with bad intentions might.</p>
+    <ul>
+      <li>Everything here is fictional.</li>
+      <li>The game never asks about you and records nothing.</li>
+      <li>You can stop at any time.</li>
+    </ul>
+    <div class="row"><button class="btn" data-act="go" data-to="brief">Begin</button></div>
+  </div>`;
+
+V.brief = () => `
+  <div class="narrow panel">
+    <h2>You are Vale.</h2>
+    <p>Vale wants to see how far a stranger can get using only what anyone can see. Tonight Vale picks a public profile at random: <b>Tessa Brandt</b>.</p>
+    <ol>
+      <li><b>Investigate.</b> Read, search, and fill in a dossier on her from what she and the people around her have posted in public.</li>
+      <li><b>Her account.</b> Open Tessa’s account-recovery page and look at the security questions it asks. For each one, ask yourself how much of it the dossier already answers.</li>
+    </ol>
+    <div class="note" style="border:1px solid var(--note-line);background:var(--note);border-radius:10px;padding:14px 16px;margin:2px 0 4px">
+      <h3 style="margin:0 0 .45em">How to play</h3>
+      <ul style="margin:0">
+        <li><b>Tap the underlined details.</b> Some are worth noting and get saved to the dossier on the right. Others are dead ends that tell a stranger nothing, so they are not kept.</li>
+        <li><b>Use the search bar</b> to look up a name or detail you have found and dig further. Some searches open a new profile or page; others lead nowhere.</li>
+      </ul>
+    </div>
+    <div class="row"><button class="btn" data-act="go" data-to="collect">Open Tessa's profile</button></div>
+  </div>`;
+
+function photoHtml(p){
+  if (!p) return "";
+  if (p === "badge") return `<div class="photo"><div class="strap">
+      <div class="badgecard"><div class="org">${seg([{c:"employer",t:"LARKSPUR DENTAL STUDIO"}])}</div><div class="nm">Tessa B.</div><div class="rl">STAFF</div></div></div></div>`;
+  return `<div class="photo">${ART[p]}</div>`;
+}
+function dossierHtml(readonly){
+  const n = S.collected.length, m = S.lastMsg;
+  const ready = n >= NEED_CLUES && contactsDone();
+  return `
+    <h3>Dossier <span class="count">${n} / ${CLUE_IDS.length}</span></h3>
+    ${readonly ? "" : `<div class="msg${m ? " flat" : ""}">${m ? esc(m) : "Tap an underlined detail to note it. Search for names you come across, and message them."}</div>`}
+    ${DOSSIER.map(([g, ids]) => `<div class="grp"><div class="gl">${g}</div>
+      ${ids.map(id => { const has = S.collected.includes(id);
+        return `<div class="field${has ? " has" : ""}${S.flash === id ? " flash" : ""}"><span class="fl">${CLUES[id].field}</span><span class="fv">${has ? esc(CLUES[id].value) : "—"}</span></div>`; }).join("")}
+    </div>`).join("")}
+    ${readonly ? "" : `<div class="row"><button class="btn" data-act="toAccount" ${ready ? "" : "disabled"}>Try her account</button>
+      <button class="btn ghost small" data-act="hintCollect">Hint</button></div>
+      ${ready ? "" : `<p class="fine" style="margin:8px 0 0">Needs ${NEED_CLUES} clues${CHAT_ENABLED ? " and three finished chats" : ""}.</p>`}`}`;
+}
+V.collect = () => {
+  const P = PAGES[S.page];
+  return `
+  <div class="two">
+    <section>
+      <form class="search" data-form="search" autocomplete="off">
+        <input id="q" type="text" placeholder="Search for a person or a page" aria-label="Search" value="${esc(S.query)}">
+        <button class="btn" type="submit">Search</button>
+      </form>
+      ${S.smsg ? `<div class="smsg">${esc(S.smsg)}</div>` : ""}
+      <div class="tabs">${S.open.map(k => `<button class="tabbtn${k === S.page ? " on" : ""}" data-act="tab" data-k="${k}">${esc(PAGES[k].title)}</button>`).join("")}</div>
+      <div class="profile"><div class="avatar ${P.cls || ""}">${P.av}</div>
+        <div><h2 style="margin:0">${esc(P.title)}</h2><div class="fine">${P.sub}</div></div>
+        ${CHAT_ENABLED && CHAT_ORDER.includes(S.page) ? `<button class="btn small" style="margin-left:auto" data-act="chatWith" data-k="${S.page}">Message</button>`
+          : S.page === "tessa" ? `<span class="fine" style="margin-left:auto">Offline</span>` : ""}</div>
+      ${P.posts.map(p => `
+        <article class="post">
+          <div class="post-head"><div class="avatar sm ${P.cls || ""}">${P.av}</div>
+            <div><div class="who">${esc(P.title)}</div><div class="when">${esc(p.when)}</div></div></div>
+          ${photoHtml(p.photo)}
+          <div class="post-body">${seg(p.body)}</div>
+          ${p.comments ? `<div class="comments">${p.comments.map(c => `<div class="comment"><div class="avatar sm ${c.cls || ""}">${c.av}</div><div><b>${esc(c.who)}</b> ${seg(c.body)}</div></div>`).join("")}</div>` : ""}
+        </article>`).join("")}
+    </section>
+    <aside class="panel note side" id="nb">${dossierHtml(false)}</aside>
+  </div>`;
+};
+
+const outcomeChip = outcome => `<span class="outcome-chip ${outcome}">${OUTCOMES[outcome]}</span>`;
+
+/* ---------- floating chat (lives outside #app so the feed is not redrawn) ---------- */
+
+const CHAT_ICON = `<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>`;
+const TYPING_MS = 900;
+const reachable = () => CHAT_ORDER.filter(k => S.open.includes(k));
+
+function chatHtml(){
+  if (!CHAT_ENABLED) return "";
+  if (S.screen !== "collect") return "";
+  const avail = reachable();
+  if (!S.chatOpen){
+    const waiting = avail.filter(k => !isDone(k)).length;
+    return `<button class="chat-fab" data-act="chatToggle" aria-label="Open messages">${CHAT_ICON}${waiting ? `<span class="fab-badge">${waiting}</span>` : ""}</button>`;
+  }
+  const k = S.chat;
+  if (!k) return `<section class="chat-win" aria-label="Messages">
+      <header class="cw-head"><div class="cw-title"><b>Messages</b></div>
+        <button class="cw-icon" data-act="chatToggle" aria-label="Close messages">×</button></header>
+      <div class="cw-list">
+        ${avail.map(id => { const P = PAGES[id], last = convo(id)?.log.at(-1);
+          return `<button class="cw-row" data-act="chatWith" data-k="${id}"><div class="avatar sm ${P.cls || ""}" aria-hidden="true">${P.av}</div>
+            <div><span class="cw-name">${esc(P.title)}</span><span class="cw-last">${esc(last ? last.text : CHATS[id].role)}</span></div></button>`; }).join("")}
+        <button class="cw-row" disabled><div class="avatar sm" aria-hidden="true">TB</div>
+          <div><span class="cw-name">Tessa Brandt</span><span class="cw-last">Offline</span></div></button>
+      </div>
+      ${avail.length ? "" : `<p class="cw-empty">Open someone's profile to message them.</p>`}
+    </section>`;
+  const P = PAGES[k], c = convo(k), T = CHATS[k];
+  const foot = c.done ? `<div class="cw-done">${outcomeChip(c.outcome)}</div>`
+    : c.typing ? ""
+    : `<button class="choice" data-act="reply">${esc(T.nodes[c.node].text)}</button>`;
+  return `<section class="chat-win" aria-label="Chat with ${esc(P.title)}">
+      <header class="cw-head"><button class="cw-icon" data-act="chatBack" aria-label="Back to messages">‹</button>
+        <div class="avatar sm ${P.cls || ""}" aria-hidden="true">${P.av}</div>
+        <div class="cw-title"><b>${esc(P.title)}</b><span class="cw-sub">${esc(T.role)} · You haven't met</span></div>
+        <button class="cw-icon" data-act="chatToggle" aria-label="Close messages">×</button></header>
+      <ol class="cw-log" id="cw-log">
+        ${c.log.length ? "" : `<li class="cw-hint">${esc(T.hint)}</li>`}
+        ${c.log.map(m => `<li class="bubble ${m.who === "player" ? "player" : "npc"}">${esc(m.text)}</li>`).join("")}
+        ${c.typing ? `<li class="bubble npc" aria-label="${esc(P.title)} is typing"><span class="typing"><i></i><i></i><i></i></span></li>` : ""}
+      </ol>
+      ${foot ? `<div class="cw-foot">${foot}</div>` : ""}
+    </section>`;
+}
+function renderChat(){
+  document.getElementById("chat-root").innerHTML = chatHtml();
+  const log = document.getElementById("cw-log");
+  if (log) log.scrollTop = log.scrollHeight;
+}
+function refreshDossier(){
+  const nb = document.getElementById("nb");
+  if (nb && S.screen === "collect") nb.innerHTML = dossierHtml(false);
+}
+
+/* Common security questions real services use. The account step lists these
+   and lets the player decide for themselves how many the dossier could answer.
+   No answer is entered and no result is shown — the reflection is the point. */
+const SECURITY_QUESTIONS = [
+  "In what city or town were you born?",
+  "What was the name of your first pet?",
+  "What is your mother's maiden name?",
+  "What high school did you attend?",
+  "In what year did you graduate from high school?",
+  "What was the name of your first employer?",
+  "What is the name of your favorite band or musician?",
+  "What was the make of your first car?",
+  "What street did you grow up on?",
+  "What was your childhood nickname?"
+];
+
+/* RETAINED, NOT USED: the earlier verdict-based ending, where Vale entered
+   answers and the game showed hit / miss / blocked. Kept for reference in case
+   a scored variant is wanted again; the live account step is V.account below. */
+const ACCOUNT_STEPS = [
+  {q:"Security question: What town did you grow up in?",
+   entry:"Aldermoor", verdict:"hit", label:"Answered from a public post",
+   from:"From her throwback post: “Aldermoor High, Class of 2015.”",
+   note:"A question meant to be private, answered straight from a public post. This is the real risk."},
+  {q:"Security question: What was the name of your first pet?",
+   entry:"Biscuit", verdict:"miss", label:"Wrong",
+   from:"From her post about Biscuit, her nine-year-old dog.",
+   note:"Biscuit is Tessa's current dog, not her first pet. A public detail is not always the real answer."},
+  {q:"Final step: enter the code sent to the phone ending ••12.",
+   entry:"—", verdict:"block", label:"Blocked",
+   from:"The code goes to Tessa's phone, which is with her at the lake, not with Vale.",
+   note:"Vale never receives the code, so the recovery cannot finish."}
+];
+
+V.account = () => `
+  <div class="two">
+    <section>
+      <div class="profile"><div class="avatar" aria-hidden="true">TB</div>
+        <div><h2 style="margin:0">Tessa's email account</h2><div class="fine">Account-recovery page</div></div></div>
+      <p>Tessa is away and offline. Vale opens the “forgot password” page for her email. Before it will send a reset, the page asks the account holder to confirm their identity with security questions.</p>
+      <p>These are the kinds of questions real services actually use. Read each one, then look at the dossier you built. For every question, ask yourself the same thing:</p>
+      <p class="quote"><b>Could a stranger answer this using only what Tessa posted in public?</b></p>
+      <ol class="acct-steps" aria-label="Common security questions">
+        ${SECURITY_QUESTIONS.map(q => `<li class="acct-step"><div class="acct-q">${esc(q)}</div></li>`).join("")}
+      </ol>
+      <div class="story-result">
+        <p class="story-kicker">Nothing is submitted</p>
+        <p>No answer is typed here and no account is touched. The lesson is the question you just asked yourself. Count how many of these a stranger could already fill in from the dossier — and notice which ones stay out of reach.</p>
+      </div>
+      <div class="row"><button class="btn" data-act="go" data-to="end">Finish</button></div>
+    </section>
+    <aside class="panel note side">${dossierHtml(true)}</aside>
+  </div>`;
+
+V.end = () => `
+  <div class="narrow panel">
+    <h2>Thank you for playing.</h2>
+    <p>Everything in this game was fictional. No real account was touched.</p>
+    <p style="margin:0"><b>${EMBEDDED
+      ? "You’ve finished the game. The survey will continue on its own in a moment."
+      : "Please let the researcher know that you have finished."}</b></p>
+  </div>`;
+
+function render(){
+  renderSteps();
+  app.innerHTML = V[S.screen]();
+  const view = S.screen + (S.screen === "collect" ? ":" + S.page : "");
+  if (view !== lastView){ window.scrollTo(0, 0); lastView = view; }
+  renderChat();
+  if (S.screen === "end") signalComplete();
+}
+
+/* ---------- actions ---------- */
+
+function onTap(el){
+  const c = el.dataset.clue, d = el.dataset.decoy;
+  S.flash = null;
+  if (c){
+    if (!S.collected.includes(c)){ S.collected.push(c); S.flash = c; }
+    S.lastMsg = null;
+    document.querySelectorAll(`[data-clue="${c}"]`).forEach(x => x.classList.add("got"));
+  } else if (d){
+    if (!S.dead.includes(d)) S.dead.push(d);
+    S.lastMsg = "Dead end. " + DECOYS[d];
+    el.classList.add("dead");
+  }
+  document.getElementById("nb").innerHTML = dossierHtml(false);
+}
+
+function doSearch(raw){
+  const q = raw.trim();
+  if (!q) return;
+  const hit = SEARCH.find(s => s.re.test(q.toLowerCase()));
+  S.flash = null;
+  if (hit && hit.page){
+    if (!S.open.includes(hit.page)) S.open.push(hit.page);
+    S.page = hit.page; S.smsg = null; S.query = "";
+  } else {
+    S.smsg = hit ? hit.deny : `No public results for "${q}".`;
+    S.query = q;
+  }
+}
+
+const ACT = {
+  acctNext(){
+    const a = S.account;
+    if (S.screen !== "account" || a.step >= ACCOUNT_STEPS.length) return;
+    a.step++;
+    const done = a.step >= ACCOUNT_STEPS.length;
+    requestAnimationFrame(() => document.getElementById(done ? "acct-result" : "acct-next")?.focus());
+  },
+  go(el){ S.screen = el.dataset.to; S.flash = null; },
+  tab(el){ S.page = el.dataset.k; S.smsg = null; S.flash = null; },
+  hintCollect(){
+    S.flash = null;
+    const unopened = PAGE_ORDER.find(k => !S.open.includes(k));
+    if (unopened){ S.lastMsg = "Try searching: " + PAGES[unopened].title; return; }
+    const left = PAGE_ORDER.find(k => pageClues(k).some(c => !S.collected.includes(c)));
+    if (left){ S.lastMsg = "Something on " + PAGES[left].title + "'s page is still unnoted."; return; }
+    const quiet = CHAT_ENABLED ? CHAT_ORDER.find(k => !isDone(k)) : null;
+    S.lastMsg = quiet ? "You have not finished a chat with " + PAGES[quiet].title + "." : "Nothing left to find.";
+  },
+  toAccount(){
+    if (S.collected.length < NEED_CLUES || !contactsDone()) return;
+    S.flash = null; S.chatOpen = false;
+    S.screen = "account";
+  }
+};
+
+/* Chat actions redraw only the chat window, so the feed keeps its place. */
+const CHAT_ACT = {
+  chatToggle(){ S.chatOpen = !S.chatOpen; },
+  chatBack(){ S.chat = null; },
+  chatWith(el){
+    const k = el.dataset.k;
+    if (!CHAT_ORDER.includes(k) || !S.open.includes(k)) return;
+    S.conversations[k] ??= {node:"start", log:[], done:false, outcome:null, typing:false};
+    S.chat = k; S.chatOpen = true;
+  },
+  reply(el){
+    const k = S.chat, c = convo(k);
+    if (!c || c.done || c.typing) return;
+    const o = CHATS[k].nodes[c.node];
+    if (!o) return;
+    c.log.push({who:"player", text:o.text});
+    c.typing = true;
+    setTimeout(() => {
+      c.typing = false;
+      c.log.push({who:"npc", text:o.response});
+      if (o.next) c.node = o.next;
+      else { c.done = true; c.outcome = "engaged"; }
+      renderChat();
+      refreshDossier();
+    }, TYPING_MS);
+  }
+};
+
+document.addEventListener("click", e => {
+  const tap = e.target.closest(".tap[data-clue], .tap[data-decoy]");
+  if (tap && S.screen === "collect"){ onTap(tap); return; }
+  const a = e.target.closest("[data-act]");
+  if (!a || a.disabled) return;
+  const act = a.dataset.act;
+  if (CHAT_ACT[act]){ CHAT_ACT[act](a); renderChat(); return; }
+  ACT[act](a);
+  render();
+});
+document.addEventListener("submit", e => {
+  const f = e.target.closest('[data-form="search"]');
+  if (!f) return;
+  e.preventDefault();
+  doSearch(f.querySelector("input").value);
+  render();
+  const q = document.getElementById("q");
+  if (q) q.focus();
+});
+document.addEventListener("keydown", e => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("tap")){
+    e.preventDefault(); e.target.click();
+  }
+});
+
+/* Developer shortcuts, added to the address (as ?dev=... or #dev=...):
+     dev=chat   opens the feed with a complete dossier, every page open, and the chat window showing
+     dev=account  jumps straight to the account-recovery scene
+   Participants never see these unless the address contains them. */
+function devStart(address){
+  const m = /dev=(\w+)/.exec(address);
+  if (!m || !["chat", "account"].includes(m[1])) return false;
+  S.collected = CLUE_IDS.slice();
+  S.open = PAGE_ORDER.slice();
+  if (m[1] === "chat"){ S.screen = "collect"; S.chatOpen = true; S.chat = null; }
+  else {
+    for (const k of CHAT_ORDER) S.conversations[k] = {node:"start", log:[], done:true, outcome:"engaged", typing:false};
+    S.screen = "account";
+  }
+  return true;
+}
+devStart(location.search + location.hash);
+window.addEventListener("hashchange", () => { if (devStart(location.hash)) render(); });
+
+render();
+</script>
+</body>
+</html>
